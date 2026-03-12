@@ -1,0 +1,5 @@
+# Token de Slack (no subir nunca)
+configs/slack_token.txt
+
+# macOS
+.DS_Store
