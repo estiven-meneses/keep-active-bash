@@ -87,11 +87,13 @@ iniciar_programa() {
     limpiar_al_salir() {
         echo ""
         echo -e "${YELLOW}Deteniendo...${NC}"
+        # Matar procesos en segundo plano
         kill $PID_A $PID_V 2>/dev/null
+        # Restaurar comportamiento de Ctrl+C para el menú
+        trap - INT TERM
         echo -e "${GREEN}Detenido.${NC}"
         echo ""
-        read -r -p "¿Volver al menú? (s/n): " r </dev/tty 2>/dev/null || true
-        [[ "$r" =~ ^[sS] ]] && return 0 || exit 0
+        return 0
     }
     trap 'limpiar_al_salir' INT TERM
 
@@ -99,7 +101,9 @@ iniciar_programa() {
     PID_A=$!
     while true; do sleep $INTERVALO_ESTADO; verificar_estado_slack; done &
     PID_V=$!
-    wait
+    
+    # Esperar a que los procesos terminen o se reciba una señal
+    wait $PID_A $PID_V 2>/dev/null
     return 0
 }
 
